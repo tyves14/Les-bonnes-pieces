@@ -1,11 +1,36 @@
-// Récupération des pièces depuis le fichier JSON
+import { ajoutListenerAvis, ajoutListenerEnvoyerAvis, afficherAvis, afficherGraphiqueAvis } from "./avis.js";
 
-const reponse = await fetch("pieces-autos.json");
-const pieces = await reponse.json();
+// Récupération des pièces éventuellement stockées dans le localStorage
 
-/*
-    const pieces = await fetch("pieces-autos.json").then(pieces => pieces.json());
-*/
+let pieces;
+
+try {
+    const cache = window.localStorage.getItem("pieces");
+
+    if (cache) {
+        pieces = JSON.parse(cache);
+    } else {
+        const reponse = await fetch("http://localhost:8081/pieces");
+
+        if (!reponse.ok) {
+            throw new Error("Erreur serveur");
+        }
+
+        pieces = await reponse.json();
+
+        // Transformation des pièces en JSON
+        const valeurPieces = JSON.stringify(pieces);
+
+        // Stockage des informations dans le localStorage
+        window.localStorage.setItem("pieces", valeurPieces);
+    }
+
+} catch (error) {
+    console.error("Impossible de charger les pièces ", error.message);
+}
+
+// Appelle de la fonction ajoutListenerEnvoyerAvis
+ajoutListenerEnvoyerAvis();
 
 // Fonction centrale (qui gère toute la page web)
 
@@ -15,6 +40,7 @@ function afficherPieces(liste) {
 
     for (let piece of liste) {
         const article = document.createElement("article");
+        article.dataset.id = piece.id;
 
         const imagePiece = document.createElement("img");
         imagePiece.src = piece.image;
@@ -35,12 +61,17 @@ function afficherPieces(liste) {
         const disponibilitePiece = document.createElement("p");
         disponibilitePiece.innerText = piece.disponibilite ? "En stock" : "Rupture de stock";
 
+        const avisBouton = document.createElement("button");
+        avisBouton.dataset.id = piece.id;
+        avisBouton.textContent = "Afficher les avis";
+
         article.appendChild(imagePiece);
         article.appendChild(nomPiece);
         article.appendChild(prixPiece);
         article.appendChild(categoriePiece);
         article.appendChild(descriptionPiece);
         article.appendChild(disponibilitePiece);
+        article.appendChild(avisBouton);
 
         sectionCartes.appendChild(article);
 
@@ -48,11 +79,29 @@ function afficherPieces(liste) {
             article.classList.add("indisponible");
         }
     }
+
+    ajoutListenerAvis();
 }
 
 // Premier affichage de la page
 
 afficherPieces(pieces);
+
+for (let piece of pieces) {
+    const id = piece.id;
+    const avisJSON = window.localStorage.getItem(`avis-piece-${id}`);
+    const avis = JSON.parse(avisJSON);
+
+    if (avis !== null) {
+        const article = document.querySelector(`article[data-id="${id}"]`);
+
+        if (article) {
+            afficherAvis(article, avis);
+        } else {
+            console.warn(`L'article avec data-id=${id} est introuvable`);
+        }
+    }
+}
 
 // Affichage des pièces par ordre de prix croissant
 
@@ -147,3 +196,13 @@ inputPrixMax.addEventListener("input", () => {
     const piecesFiltrees = pieces.filter(piece => piece.prix <= Number(inputPrixMax.value));
     afficherPieces(piecesFiltrees);
 })
+
+// Ajout du listener pour mettre à jour les données du localStorage
+
+const buttonMettreAjour = document.querySelector(".btn-maj");
+
+buttonMettreAjour.addEventListener("click", function () {
+    window.localStorage.removeItem("pieces");
+})
+
+await afficherGraphiqueAvis();

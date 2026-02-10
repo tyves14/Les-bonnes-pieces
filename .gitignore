@@ -1,1 +1,8 @@
-node_modules
+# Dépendances Node
+node_modules/
+
+# Fichiers système
+.DS_Store
+
+# Variables d'environnement
+.env

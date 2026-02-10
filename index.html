@@ -5,6 +5,7 @@
 	<meta charset="utf-8">
 	<title>Les Bonnes Pièces</title>
 	<link rel="stylesheet" href="style/style.css">
+	<script src="node_modules/chart.js/dist/chart.umd.js" defer></script>
 	<script type="module" src="scripts/pieces.js"></script>
 </head>
 
@@ -24,6 +25,24 @@
 			<button class="no-description">Filtrer les pièces sans description</button> <br>
 			<p>Prix maximum : <span id="valeur-prix">60</span> €</p>
 			<input type="range" name="prix-max" id="prix-max" min="0" max="60" step="5">
+			<h3>Ajouter un avis</h3>
+			<form class="formulaire-avis">
+				<label for="piece-id">Identifiant de la pièce :</label> <br>
+				<input type="number" name="piece-id" id="piece-id" min="1"> <br>
+				<label for="utilisateur">Nom d'utilisateur : </label> <br>
+				<input type="text" name="utilisateur" id="utilisateur"> <br>
+				<label for="commentaire">Avis : </label> <br>
+				<input type="text" name="commentaire" id="commentaire"> <br>
+				<label for="nb-etoiles">Nombre d'étoiles : </label> <br>
+				<input type="number" name="nb-etoiles" id="nb-etoiles" min="1" max="5"> <br>
+				<button>Envoyer</button>
+			</form>
+			<h3>Données</h3>
+			<button class="btn-maj">Mettre à jour les pièces</button>
+			<h3>Aperçu des avis</h3>
+			<canvas id="graphique-avis" width="300" height="300"></canvas>
+			<h3>Statistiques commentaires</h3>
+			<canvas id="graphique-dispo" width="300" height="300"></canvas>
 		</section>
 
 		<!-- Fiches produits -->

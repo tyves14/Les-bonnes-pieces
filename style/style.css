@@ -79,7 +79,3 @@ main {
 	grid-template-columns: repeat(3, 1fr);
 	gap: 4px;
 }
-
-.indisponible {
-	opacity: 0.5;
-}
